@@ -1,22 +1,73 @@
-# Báo cáo nộp bài
+# Báo cáo nộp bài — Day 26 Voice Agent
 
 ## Người nộp
 
-- Họ tên và MSSV (hoặc tên nhóm):
-- Lớp (L3A / L3B):
-- Domain đã chọn:
+- Họ tên: **Nguyễn Võ Thái Bảo**.
+- MSSV: **2A202603638**.
+- Lớp: **L3A**; làm cá nhân.
+- Domain: **Git cơ bản cho sinh viên — Git Bạn Đồng Hành**.
+- Repo: [baonvt / VoiceAgent](https://github.com/baonvt/K5-L3A-Track3-Day26-NguyenVoThaiBao-2A202603638-VoiceAgent).
+
+## Kết quả và bằng chứng
+
+| Hạng mục | Kết quả |
+| --- | --- |
+| KB | 20 mục, mỗi mục dẫn nguồn Git chính thức |
+| Retrieval offline | 25/25, trong đó 5 câu ngoài phạm vi |
+| Voice test cuối | 20/25 đúng ý: 15/20 trong phạm vi, 5/5 từ chối |
+| Source grounding | 25/25 lời phát ra khớp nguồn hoặc câu từ chối |
+| LLM availability trong bộ cuối | 4 lượt dùng tool/LLM, 21 lượt dự phòng KB khi provider lỗi |
+| Tuning | 4 cấu hình × 5 câu thật, cùng thứ tự |
+| Test / lint cục bộ | 66 passed trong Docker/Linux; Ruff đạt |
+| Bonus C | Observer latency + mean/p90 CLI + test chống đếm trùng |
+
+Tài liệu chi tiết: [kiến trúc](../ARCHITECTURE.md), [đánh giá](../docs/EVALUATION.md),
+[số liệu tổng hợp](metrics.json). CI chạy bằng workflow
+[quality](https://github.com/baonvt/K5-L3A-Track3-Day26-NguyenVoThaiBao-2A202603638-VoiceAgent/actions/workflows/quality.yml).
+Các lượt fallback được công khai, không trình bày như LLM đã trả lời thành công.
 
 ## Video demo
 
-Dài 1–2 phút, có đủ: một câu trả lời đúng, một câu ngoài phạm vi bị từ chối, một lần ngắt lời bot.
-Đặt quyền *Bất kỳ ai có đường liên kết đều xem được*.
+Đã tạo video cục bộ **logs/day26-voice-agent-demo.mp4**, khoảng **1 phút 50.6 giây**,
+có hình tab thật và âm thanh của ứng dụng. Có ba tình huống:
 
-Link video: <dán link Google Drive vào đây>
+1. Hỏi tạo nhánh → trả lời `git switch -c` theo tài liệu.
+2. Hỏi giá vàng → từ chối vì ngoài KB.
+3. Hỏi conflict, rồi phát câu tạo nhánh khi bot đang nói → bot dừng câu cũ và trả lời câu mới.
+
+Video ghép 106 ảnh chụp tab theo timestamp với âm thanh thu trực tiếp từ ứng dụng;
+frame được giữ giữa các lần chụp (mục tiêu khoảng 2 ảnh/giây, encode 10 fps). Giữ các
+khoảng im lặng theo timestamp audio để không làm lệch hội thoại. Không tạo lời bot,
+transcript hoặc latency giả trong video. Câu người hỏi là giọng tổng hợp Edge,
+không phải một người đang nói vào micro. Metadata, thời lượng và SHA-256 nằm trong
+[demo-metadata.json](demo-metadata.json). Không commit video/audio theo quy định lab.
+
+**Link Drive công khai: chưa có.** Trình duyệt hỗ trợ tự động hiện yêu cầu đăng
+nhập Google Drive; không có kết nối Drive đang dùng được trong phiên này. Không
+điền một link giả để vượt submission-check. Video đã sẵn ở máy để tải lên Drive.
+
+![Ảnh giao diện demo thật](demo-ui.jpg)
 
 ## Khai báo sử dụng AI
 
 | Công cụ | Dùng cho phần nào |
 | --- | --- |
-| | |
+| OpenAI Codex | Đọc đề, biên soạn KB tiếng Việt từ nguồn chính thức, sửa code, viết test, chạy CLI/Docker, thao tác trình duyệt, phân tích log và tổng hợp báo cáo |
+| gpt-4o-mini qua gateway OpenAI-compatible | Model LLM của agent: lựa chọn truy vấn/gọi tool; GroundingGuard chỉ cho nội dung nguồn đi tới TTS |
+| Whisper small / faster-whisper | STT thực tế trên audio đầu vào |
+| Edge TTS | Tạo giọng hỏi tổng hợp để thử lại cùng câu; thử TTS neural trước khi chọn local |
+| eSpeak NG | TTS tiếng Việt của cấu hình chốt |
 
-Không dùng AI thì ghi "Không sử dụng".
+Các số đo được lấy từ chương trình đang chạy, không yêu cầu AI tự viết ra một bảng
+latency. Script thống kê đọc file benchmark thực, kiểm tra đủ 25 câu và ít nhất
+ba cấu hình/năm câu, lưu hash dữ liệu gốc. Bộ cuối có năm ca sai ý và nhiều lượt
+provider lỗi; các ca này vẫn được ghi đầy đủ trong EVALUATION.
+
+## Trạng thái submission
+
+- Đã chuẩn bị code, test, KB, eval, tuning, báo cáo, ảnh và video cục bộ.
+- `.env`, API key, model cache, audio, video và transcript thô bị loại khỏi Git.
+- Chưa có link video Drive công khai; submission-check còn báo mục này chưa đạt.
+- **Chưa nộp link repo lên LMS trong phiên này.**
+
+Đây là trạng thái thực tế; không đồng nghĩa đã hoàn thành nộp bài trên LMS.

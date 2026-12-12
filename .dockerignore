@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+.venv
+logs
+__pycache__
+.pytest_cache
+.ruff_cache
+*.mp3
+*.wav
+*.mp4

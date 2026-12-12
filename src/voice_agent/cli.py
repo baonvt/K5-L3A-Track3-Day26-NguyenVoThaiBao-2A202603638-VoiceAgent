@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 from .config import PROJECT_ROOT, ConfigError, load_config
 from .evaluation import accuracy, load_cases, run_eval
@@ -42,26 +43,31 @@ def cmd_check(args: argparse.Namespace) -> int:
     print(f"\n✓ Cấu hình hợp lệ. Knowledge base: {len(kb)} mục.")
     if args.online:
         failed = 0
-        for provider in sorted(cfg.required_providers()):
-            ok, detail = ping_provider(cfg, provider)
+        for kind in ("llm", "stt", "tts"):
+            provider = getattr(cfg, f"{kind}_provider")
+            if provider in {"edge", "faster-whisper", "espeak-ng"}:
+                print(f"· {kind}/{provider}: không dùng API key; kiểm tra trong phiên âm thanh")
+                continue
+            ok, detail = ping_provider(cfg, provider, kind)
             failed += not ok
-            print(f"{'✓' if ok else '✗'} {provider}: {detail}")
+            print(f"{'✓' if ok else '✗'} {kind}/{provider}: {detail}")
         if failed:
             return 1
     print("Chạy: voice-agent run")
     return 0
 
 
-def ping_provider(cfg, provider: str) -> tuple[bool, str]:
+def ping_provider(cfg, provider: str, kind: str = "llm") -> tuple[bool, str]:
     """Gọi một API rẻ (liệt kê model) để xác nhận key dùng được. Không tốn token."""
     import httpx
 
-    key = cfg.api_key(provider)
+    key = cfg.api_key(provider, kind)
+    base_url = getattr(cfg, f"{kind}_base_url", "")
     requests = {
         "openai": (
             (
-                cfg.llm_base_url.rstrip("/")
-                if cfg.llm_base_url and provider == cfg.llm_provider
+                base_url.rstrip("/")
+                if base_url
                 else "https://api.openai.com/v1"
             )
             + "/models",
@@ -89,6 +95,26 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
     if status == 429:
         return False, "hết quota / bị giới hạn (HTTP 429)"
     return False, f"HTTP {status}"
+
+
+def cmd_web(args: argparse.Namespace) -> int:
+    from .web import serve
+
+    load_config().validate()
+    serve(args.host, args.port)
+    return 0
+
+
+def cmd_latency(args: argparse.Namespace) -> int:
+    import glob
+    import json
+
+    from .latency import summarize_latency
+
+    paths = sorted({Path(p) for pattern in args.paths for p in glob.glob(pattern)})
+    result = summarize_latency(paths)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0 if result["count"] else 1
 
 
 def cmd_ask(args: argparse.Namespace) -> int:
@@ -182,10 +208,19 @@ def submission_checks() -> list[tuple[str, bool, str]]:
     except (ConfigError, ValueError, OSError) as exc:
         checks.append(("Đọc được config/KB/eval", False, str(exc)))
 
-    tracked = subprocess.run(
-        ["git", "ls-files", ".env"], cwd=PROJECT_ROOT, capture_output=True, text=True
-    ).stdout.strip()
-    checks.append(("Không commit .env", not tracked, "file .env đang bị track!"))
+    try:
+        index = subprocess.run(
+            ["git", "ls-files", ".env"], cwd=PROJECT_ROOT, capture_output=True, text=True
+        )
+        if index.returncode:
+            checks.append(("Không commit .env", False,
+                           "Không đọc được Git index; chạy tại repo có .git."))
+        else:
+            checks.append(("Không commit .env", not index.stdout.strip(),
+                           "file .env đang bị track!"))
+    except OSError:
+        checks.append(("Không commit .env", False,
+                       "Không chạy được Git; cài Git để kiểm chứng .env."))
     return checks
 
 
@@ -218,6 +253,15 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--host", default="localhost")
     run.add_argument("--port", type=int, default=7860)
     run.set_defaults(func=cmd_run)
+
+    web = sub.add_parser("web", help="Chạy giao diện PCM WebSocket, phù hợp Docker")
+    web.add_argument("--host", default="127.0.0.1")
+    web.add_argument("--port", type=int, default=7860)
+    web.set_defaults(func=cmd_web)
+
+    latency = sub.add_parser("latency", help="Latency trung bình và p90 từ transcript")
+    latency.add_argument("paths", nargs="+")
+    latency.set_defaults(func=cmd_latency)
 
     sub.add_parser("submission-check", help="Checklist trước khi nộp bài").set_defaults(
         func=cmd_submission_check

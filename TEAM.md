@@ -1,25 +1,11 @@
-# Thông tin nhóm
+# Thông tin người thực hiện
 
-Chỉ điền file này nếu **làm nhóm (2–3 người)**. Làm cá nhân thì không cần điền.
+Bài làm cá nhân, không có nhóm.
 
-Tên nhóm:
-Lớp (L3A / L3B):
+| Họ tên | MSSV | Lớp |
+| --- | --- | --- |
+| Nguyễn Võ Thái Bảo | 2A202603638 | L3A |
 
-## Thành viên
-
-| STT | Họ tên | MSSV | Vai trò | Phần việc chính |
-| --- | --- | --- | --- | --- |
-| 1 | | | Trưởng nhóm | |
-| 2 | | | Thành viên | |
-| 3 | | | Thành viên | |
-
-## Phần cá nhân
-
-Mỗi thành viên tạo một mục riêng, đổi tiêu đề `HoVaTen-MSSV` thành họ tên không dấu và MSSV của
-mình, rồi tự viết.
-
-## HoVaTen-MSSV
-
-- Phần việc đã làm:
-- Commit / file chính:
-- Điều học được:
+Phạm vi bài làm: chọn domain Git, biên soạn KB, đánh giá retrieval, cấu hình và
+bổ sung pipeline âm thanh, đo latency, chạy kiểm thử và ghi nhận kết quả.
+Khai báo hỗ trợ AI nằm trong `report/README.md`.

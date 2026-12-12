@@ -27,32 +27,56 @@ from pipecat.runner.types import RunnerArguments
 from pipecat.runner.utils import create_transport
 from pipecat.transports.base_transport import BaseTransport, TransportParams
 from pipecat.turns.user_mute.always_user_mute_strategy import AlwaysUserMuteStrategy
+from pipecat.turns.user_stop.speech_timeout_user_turn_stop_strategy import (
+    SpeechTimeoutUserTurnStopStrategy,
+)
+from pipecat.turns.user_turn_strategies import UserTurnStrategies
 from pipecat.workers.runner import WorkerRunner
 
 from .config import AgentConfig, load_config
+from .grounding import GroundingGuard, GroundingState
 from .knowledge import KnowledgeBase
+from .latency import LatencyObserver
 from .prompts import build_system_prompt
 from .services import build_llm, build_stt, build_tts, build_vad
-from .tools import SEARCH_KNOWLEDGE, knowledge_tool_schema, make_knowledge_handler
+from .tools import (
+    SEARCH_KNOWLEDGE,
+    fallback_answer,
+    knowledge_tool_schema,
+    make_knowledge_handler,
+    search_knowledge,
+)
 from .transcript import TranscriptLogger
 
 
-async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: AgentConfig):
+async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: AgentConfig,
+                  event_callback=None, websocket_mode=False):
     session_id = uuid.uuid4().hex[:8]
     transcript = TranscriptLogger(session_id)
+    transcript.write("event", "session_config", settings=cfg.summary())
     kb = KnowledgeBase.from_file(cfg.knowledge_path)
     logger.info("Session {} | KB {} mục | {}", session_id, len(kb), cfg.summary())
 
     stt = build_stt(cfg)
     llm = build_llm(cfg, build_system_prompt(cfg))
     tts = build_tts(cfg)
-    llm.register_function(SEARCH_KNOWLEDGE, make_knowledge_handler(kb, cfg))
-
     context = LLMContext(tools=ToolsSchema(standard_tools=[knowledge_tool_schema()]))
+    grounding = GroundingState()
+
+    def retain_evidence(result):
+        grounding.result = result
+        # Only the first inference of a user turn requires a tool call.
+        context.set_tool_choice("none")
+
+    llm.register_function(SEARCH_KNOWLEDGE,
+                          make_knowledge_handler(kb, cfg, transcript, retain_evidence))
     user_aggregator, assistant_aggregator = LLMContextAggregatorPair(
         context,
         user_params=LLMUserAggregatorParams(
             vad_analyzer=build_vad(cfg),
+            user_turn_strategies=UserTurnStrategies(
+                stop=[SpeechTimeoutUserTurnStopStrategy(user_speech_timeout=0.0)]
+            ),
             # Không cho chen ngang: tắt mic phía agent trong lúc bot đang nói.
             user_mute_strategies=[] if cfg.allow_interruptions else [AlwaysUserMuteStrategy()],
         ),
@@ -64,33 +88,66 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: A
             stt,
             user_aggregator,
             llm,
+            GroundingGuard(kb, cfg, grounding, transcript),
             tts,
             transport.output(),
             assistant_aggregator,
         ]
     )
 
+    observer = LatencyObserver(transcript, event_callback)
     worker = PipelineWorker(
         pipeline,
+        observers=[observer],
         # enable_metrics: log TTFB/processing time của STT, LLM, TTS -> dùng cho bảng latency.
         params=PipelineParams(enable_metrics=True, enable_usage_metrics=True),
     )
     runner = WorkerRunner(handle_sigint=runner_args.handle_sigint)
     await runner.add_workers(worker)
 
+    @llm.event_handler("on_completion_timeout")
+    async def on_completion_timeout(service):
+        if (not cfg.llm_kb_fallback or not grounding.query
+                or grounding.mode == "kb_fallback"):
+            return False
+        grounding.mode, grounding.failed = "kb_fallback", True
+        result = search_knowledge(kb, cfg, grounding.query)
+        transcript.write("tool", grounding.query, name=SEARCH_KNOWLEDGE,
+                         mode="kb_fallback", result=result)
+        transcript.write("event", "llm_kb_fallback")
+        if event_callback:
+            await event_callback({"type": "fallback", "text":
+                                 "Kết nối mô hình gián đoạn. Đang đọc trực tiếp từ tài liệu."})
+        await worker.queue_frames([TTSSpeakFrame(fallback_answer(result, cfg.language))])
+        return True
+
+    async def on_pipeline_error(data):
+        if data.source is llm:
+            return await on_completion_timeout(llm)
+        return False
+
+    observer.error_callback = on_pipeline_error
+
     @user_aggregator.event_handler("on_user_turn_stopped")
     async def on_user_turn_stopped(aggregator, strategy, message):
+        grounding.reset(message.content)
+        context.set_tool_choice("required" if grounding.required else "auto")
         transcript.write("user", message.content)
+        if event_callback:
+            await event_callback({"type": "user", "text": message.content})
 
     @assistant_aggregator.event_handler("on_assistant_turn_stopped")
     async def on_assistant_turn_stopped(aggregator, message):
-        transcript.write("assistant", message.content, interrupted=message.interrupted)
+        transcript.write("assistant", message.content, interrupted=message.interrupted,
+                         mode=grounding.mode)
+        if event_callback and message.content.strip():
+            await event_callback({"type": "assistant", "text": message.content,
+                                  "interrupted": message.interrupted, "mode": grounding.mode})
 
     @worker.rtvi.event_handler("on_client_ready")
     async def on_client_ready(rtvi):
         if cfg.greeting:
-            context.add_message({"role": "assistant", "content": cfg.greeting})
-            transcript.write("assistant", cfg.greeting, greeting=True)
+            transcript.write("event", "greeting_requested")
             await worker.queue_frames([TTSSpeakFrame(cfg.greeting)])
         else:
             context.add_message(
@@ -101,6 +158,11 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments, cfg: A
     @transport.event_handler("on_client_connected")
     async def on_client_connected(transport, client):
         logger.info("Client connected")
+        if websocket_mode and cfg.greeting:
+            transcript.write("event", "greeting_requested")
+            await worker.queue_frames([TTSSpeakFrame(cfg.greeting)])
+        if event_callback:
+            await event_callback({"type": "session", "id": session_id})
 
     @transport.event_handler("on_client_disconnected")
     async def on_client_disconnected(transport, client):

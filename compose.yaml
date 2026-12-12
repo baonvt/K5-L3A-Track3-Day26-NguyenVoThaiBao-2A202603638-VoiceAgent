@@ -1,0 +1,18 @@
+services:
+  voice-agent:
+    build: .
+    image: day26-voice-agent
+    ports:
+      - "127.0.0.1:7860:7860"
+    env_file: .env
+    environment:
+      HF_HUB_CACHE: /app/logs/model-cache
+    volumes:
+      - ./src:/app/src:ro
+      - ./knowledge:/app/knowledge:ro
+      - ./eval:/app/eval:ro
+      - ./logs:/app/logs
+      - ./docs:/app/docs:ro
+      - ./ARCHITECTURE.md:/app/ARCHITECTURE.md:ro
+      - ./report:/app/report:ro
+    init: true

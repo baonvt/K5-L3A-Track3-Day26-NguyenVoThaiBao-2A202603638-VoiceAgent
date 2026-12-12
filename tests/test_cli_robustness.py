@@ -40,3 +40,25 @@ def test_cli_output_survives_non_utf8_console(tmp_path):
     )
     assert b"UnicodeEncodeError" not in proc.stderr, proc.stderr.decode("utf-8", "replace")
     assert proc.returncode == 0
+
+
+def test_submission_check_does_not_pass_secret_check_when_git_missing(monkeypatch):
+    from voice_agent import cli
+
+    def missing_git(*args, **kwargs):
+        raise FileNotFoundError("git unavailable")
+
+    monkeypatch.setattr(cli.subprocess, "run", missing_git)
+    check = next(row for row in cli.submission_checks() if row[0] == "Không commit .env")
+    assert check[1] is False and "Git" in check[2]
+
+
+def test_submission_check_does_not_pass_secret_check_when_index_unreadable(monkeypatch):
+    from types import SimpleNamespace
+
+    from voice_agent import cli
+
+    monkeypatch.setattr(cli.subprocess, "run", lambda *a, **k:
+                        SimpleNamespace(returncode=128, stdout=""))
+    check = next(row for row in cli.submission_checks() if row[0] == "Không commit .env")
+    assert check[1] is False and "index" in check[2]

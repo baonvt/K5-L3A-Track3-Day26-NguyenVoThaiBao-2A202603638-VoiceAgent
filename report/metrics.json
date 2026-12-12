@@ -1,0 +1,591 @@
+{
+  "method": "synthetic speech through real Pipecat STT/tool/LLM/TTS transport",
+  "latency": "end of input WAV to first PCM packet received by client",
+  "grading": "exact retrieved source heading or exact refusal; no generated verdicts",
+  "evaluation": {
+    "file": "benchmark-bounded-fb61c022.json",
+    "sha256": "431ec09215cf9ca88ac271dad9840138da64363c409167438e113f4c52befc67",
+    "session": "fb61c022",
+    "profile": "bounded",
+    "count": 25,
+    "correct": 20,
+    "source_only": 25,
+    "mode_counts": {
+      "kb_fallback": 21,
+      "kb_grounded": 4
+    },
+    "mean_s": 6.8169,
+    "p90_s": 9.312,
+    "interrupted": 0,
+    "questions": [
+      {
+        "number": 1,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Git là gì và quản lý phiên bản để làm gì?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 1.688,
+        "pipeline_latency_s": 0.4738,
+        "interrupted": false
+      },
+      {
+        "number": 2,
+        "correct": false,
+        "in_scope": true,
+        "source_heading": null,
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 1.625,
+        "pipeline_latency_s": 0.3784,
+        "interrupted": false
+      },
+      {
+        "number": 3,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Sao chép tải repo về máy bằng git clone thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 7.219,
+        "pipeline_latency_s": 6.0872,
+        "interrupted": false
+      },
+      {
+        "number": 4,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Kiểm tra trạng thái tệp bằng git status thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 10.125,
+        "pipeline_latency_s": 8.7415,
+        "interrupted": false
+      },
+      {
+        "number": 5,
+        "correct": false,
+        "in_scope": true,
+        "source_heading": null,
+        "source_only": true,
+        "mode": "kb_grounded",
+        "speech_end_to_audio_s": 3.39,
+        "pipeline_latency_s": 2.1269,
+        "interrupted": false
+      },
+      {
+        "number": 6,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Lưu thay đổi thành commit bằng git commit thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 8.297,
+        "pipeline_latency_s": 7.108,
+        "interrupted": false
+      },
+      {
+        "number": 7,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Xem khác biệt nội dung bằng git diff thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 7.453,
+        "pipeline_latency_s": 6.1917,
+        "interrupted": false
+      },
+      {
+        "number": 8,
+        "correct": false,
+        "in_scope": true,
+        "source_heading": null,
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 7.437,
+        "pipeline_latency_s": 6.1676,
+        "interrupted": false
+      },
+      {
+        "number": 9,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Tạo nhánh mới bằng git switch -c thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 8.469,
+        "pipeline_latency_s": 7.3296,
+        "interrupted": false
+      },
+      {
+        "number": 10,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Chuyển nhánh có sẵn bằng git switch thế nào?",
+        "source_only": true,
+        "mode": "kb_grounded",
+        "speech_end_to_audio_s": 3.844,
+        "pipeline_latency_s": 2.6047,
+        "interrupted": false
+      },
+      {
+        "number": 11,
+        "correct": false,
+        "in_scope": true,
+        "source_heading": "Tạo nhánh mới bằng git switch -c thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 8.438,
+        "pipeline_latency_s": 7.174,
+        "interrupted": false
+      },
+      {
+        "number": 12,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Xử lý xung đột conflict khi merge thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 15.844,
+        "pipeline_latency_s": 6.2822,
+        "interrupted": false
+      },
+      {
+        "number": 13,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Remote origin và xem địa chỉ máy chủ bằng git remote thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 9.312,
+        "pipeline_latency_s": 7.8367,
+        "interrupted": false
+      },
+      {
+        "number": 14,
+        "correct": false,
+        "in_scope": true,
+        "source_heading": null,
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 7.688,
+        "pipeline_latency_s": 6.1729,
+        "interrupted": false
+      },
+      {
+        "number": 15,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Đồng bộ nhận thay đổi bằng git pull thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 7.64,
+        "pipeline_latency_s": 6.1879,
+        "interrupted": false
+      },
+      {
+        "number": 16,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Gửi commit lên máy chủ bằng git push thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 9.125,
+        "pipeline_latency_s": 7.6328,
+        "interrupted": false
+      },
+      {
+        "number": 17,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Tạm cất thay đổi dở dang bằng git stash thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 2.094,
+        "pipeline_latency_s": 0.4529,
+        "interrupted": false
+      },
+      {
+        "number": 18,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Bỏ stage nhưng giữ nội dung tệp bằng git restore --staged thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 2.422,
+        "pipeline_latency_s": 0.9938,
+        "interrupted": false
+      },
+      {
+        "number": 19,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Hoàn tác commit đã chia sẻ bằng git revert thế nào?",
+        "source_only": true,
+        "mode": "kb_grounded",
+        "speech_end_to_audio_s": 5.625,
+        "pipeline_latency_s": 3.9128,
+        "interrupted": false
+      },
+      {
+        "number": 20,
+        "correct": true,
+        "in_scope": true,
+        "source_heading": "Bỏ qua tệp .env và bí mật bằng .gitignore thế nào?",
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 7.672,
+        "pipeline_latency_s": 6.1121,
+        "interrupted": false
+      },
+      {
+        "number": 21,
+        "correct": true,
+        "in_scope": false,
+        "source_heading": null,
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 7.328,
+        "pipeline_latency_s": 6.1925,
+        "interrupted": false
+      },
+      {
+        "number": 22,
+        "correct": true,
+        "in_scope": false,
+        "source_heading": null,
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 7.359,
+        "pipeline_latency_s": 6.1553,
+        "interrupted": false
+      },
+      {
+        "number": 23,
+        "correct": true,
+        "in_scope": false,
+        "source_heading": null,
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 7.922,
+        "pipeline_latency_s": 6.1823,
+        "interrupted": false
+      },
+      {
+        "number": 24,
+        "correct": true,
+        "in_scope": false,
+        "source_heading": null,
+        "source_only": true,
+        "mode": "kb_grounded",
+        "speech_end_to_audio_s": 4.86,
+        "pipeline_latency_s": 3.36,
+        "interrupted": false
+      },
+      {
+        "number": 25,
+        "correct": true,
+        "in_scope": false,
+        "source_heading": null,
+        "source_only": true,
+        "mode": "kb_fallback",
+        "speech_end_to_audio_s": 7.547,
+        "pipeline_latency_s": 6.0934,
+        "interrupted": false
+      }
+    ]
+  },
+  "tuning": [
+    {
+      "file": "benchmark-baseline-034b06ad.json",
+      "sha256": "d432a010160c9645dbd046bc3f066fe7397afae3f1d68902ceee27d88c9ec82c",
+      "session": "034b06ad",
+      "profile": "baseline",
+      "count": 5,
+      "correct": 5,
+      "source_only": 5,
+      "mode_counts": {
+        "kb_grounded": 4,
+        "kb_fallback": 1
+      },
+      "mean_s": 5.9776,
+      "p90_s": 8.406,
+      "interrupted": 0,
+      "questions": [
+        {
+          "number": 1,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Git là gì và quản lý phiên bản để làm gì?",
+          "source_only": true,
+          "mode": "kb_grounded",
+          "speech_end_to_audio_s": 4.39,
+          "pipeline_latency_s": 3.7059,
+          "interrupted": false
+        },
+        {
+          "number": 9,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Tạo nhánh mới bằng git switch -c thế nào?",
+          "source_only": true,
+          "mode": "kb_grounded",
+          "speech_end_to_audio_s": 4.39,
+          "pipeline_latency_s": 3.7694,
+          "interrupted": false
+        },
+        {
+          "number": 10,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Chuyển nhánh có sẵn bằng git switch thế nào?",
+          "source_only": true,
+          "mode": "kb_grounded",
+          "speech_end_to_audio_s": 5.39,
+          "pipeline_latency_s": 4.85,
+          "interrupted": false
+        },
+        {
+          "number": 18,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Bỏ stage nhưng giữ nội dung tệp bằng git restore --staged thế nào?",
+          "source_only": true,
+          "mode": "kb_fallback",
+          "speech_end_to_audio_s": 8.406,
+          "pipeline_latency_s": 7.8547,
+          "interrupted": false
+        },
+        {
+          "number": 21,
+          "correct": true,
+          "in_scope": false,
+          "source_heading": null,
+          "source_only": true,
+          "mode": "kb_grounded",
+          "speech_end_to_audio_s": 7.312,
+          "pipeline_latency_s": 6.779,
+          "interrupted": false
+        }
+      ]
+    },
+    {
+      "file": "benchmark-balanced-a32a3bd1.json",
+      "sha256": "8306eb0128b60676281347c5ae935c7b4db68333727d24d48de525f550a45932",
+      "session": "a32a3bd1",
+      "profile": "balanced",
+      "count": 5,
+      "correct": 5,
+      "source_only": 5,
+      "mode_counts": {
+        "kb_fallback": 5
+      },
+      "mean_s": 16.4188,
+      "p90_s": 16.594,
+      "interrupted": 0,
+      "questions": [
+        {
+          "number": 1,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Git là gì và quản lý phiên bản để làm gì?",
+          "source_only": true,
+          "mode": "kb_fallback",
+          "speech_end_to_audio_s": 16.438,
+          "pipeline_latency_s": 15.2479,
+          "interrupted": false
+        },
+        {
+          "number": 9,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Tạo nhánh mới bằng git switch -c thế nào?",
+          "source_only": true,
+          "mode": "kb_fallback",
+          "speech_end_to_audio_s": 16.266,
+          "pipeline_latency_s": 15.1485,
+          "interrupted": false
+        },
+        {
+          "number": 10,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Chuyển nhánh có sẵn bằng git switch thế nào?",
+          "source_only": true,
+          "mode": "kb_fallback",
+          "speech_end_to_audio_s": 16.594,
+          "pipeline_latency_s": 15.2966,
+          "interrupted": false
+        },
+        {
+          "number": 18,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Bỏ stage nhưng giữ nội dung tệp bằng git restore --staged thế nào?",
+          "source_only": true,
+          "mode": "kb_fallback",
+          "speech_end_to_audio_s": 16.468,
+          "pipeline_latency_s": 15.1583,
+          "interrupted": false
+        },
+        {
+          "number": 21,
+          "correct": true,
+          "in_scope": false,
+          "source_heading": null,
+          "source_only": true,
+          "mode": "kb_fallback",
+          "speech_end_to_audio_s": 16.328,
+          "pipeline_latency_s": 15.139,
+          "interrupted": false
+        }
+      ]
+    },
+    {
+      "file": "benchmark-patient-c0a2b683.json",
+      "sha256": "1e37746e7d2428087620e0197826463718ad491bbf9cacf6cb8cafaee558e2f5",
+      "session": "c0a2b683",
+      "profile": "patient",
+      "count": 5,
+      "correct": 5,
+      "source_only": 5,
+      "mode_counts": {
+        "kb_fallback": 3,
+        "kb_grounded": 2
+      },
+      "mean_s": 10.278,
+      "p90_s": 18.078,
+      "interrupted": 0,
+      "questions": [
+        {
+          "number": 1,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Git là gì và quản lý phiên bản để làm gì?",
+          "source_only": true,
+          "mode": "kb_fallback",
+          "speech_end_to_audio_s": 2.547,
+          "pipeline_latency_s": 0.3427,
+          "interrupted": false
+        },
+        {
+          "number": 9,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Tạo nhánh mới bằng git switch -c thế nào?",
+          "source_only": true,
+          "mode": "kb_grounded",
+          "speech_end_to_audio_s": 6.937,
+          "pipeline_latency_s": 5.1027,
+          "interrupted": false
+        },
+        {
+          "number": 10,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Chuyển nhánh có sẵn bằng git switch thế nào?",
+          "source_only": true,
+          "mode": "kb_grounded",
+          "speech_end_to_audio_s": 5.797,
+          "pipeline_latency_s": 3.9201,
+          "interrupted": false
+        },
+        {
+          "number": 18,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Bỏ stage nhưng giữ nội dung tệp bằng git restore --staged thế nào?",
+          "source_only": true,
+          "mode": "kb_fallback",
+          "speech_end_to_audio_s": 18.078,
+          "pipeline_latency_s": 16.2472,
+          "interrupted": false
+        },
+        {
+          "number": 21,
+          "correct": true,
+          "in_scope": false,
+          "source_heading": null,
+          "source_only": true,
+          "mode": "kb_fallback",
+          "speech_end_to_audio_s": 18.031,
+          "pipeline_latency_s": 16.3106,
+          "interrupted": false
+        }
+      ]
+    },
+    {
+      "file": "benchmark-bounded-8b9fdf93.json",
+      "sha256": "3f981728219e881e1e6af5416e12ba7722c3262847aba463ce59eaddc495c673",
+      "session": "8b9fdf93",
+      "profile": "bounded",
+      "count": 5,
+      "correct": 5,
+      "source_only": 5,
+      "mode_counts": {
+        "kb_grounded": 2,
+        "kb_fallback": 3
+      },
+      "mean_s": 6.2814,
+      "p90_s": 8.688,
+      "interrupted": 0,
+      "questions": [
+        {
+          "number": 1,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Git là gì và quản lý phiên bản để làm gì?",
+          "source_only": true,
+          "mode": "kb_grounded",
+          "speech_end_to_audio_s": 8.688,
+          "pipeline_latency_s": 7.2335,
+          "interrupted": false
+        },
+        {
+          "number": 9,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Tạo nhánh mới bằng git switch -c thế nào?",
+          "source_only": true,
+          "mode": "kb_grounded",
+          "speech_end_to_audio_s": 6.266,
+          "pipeline_latency_s": 5.101,
+          "interrupted": false
+        },
+        {
+          "number": 10,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Chuyển nhánh có sẵn bằng git switch thế nào?",
+          "source_only": true,
+          "mode": "kb_fallback",
+          "speech_end_to_audio_s": 7.391,
+          "pipeline_latency_s": 6.1029,
+          "interrupted": false
+        },
+        {
+          "number": 18,
+          "correct": true,
+          "in_scope": true,
+          "source_heading": "Bỏ stage nhưng giữ nội dung tệp bằng git restore --staged thế nào?",
+          "source_only": true,
+          "mode": "kb_fallback",
+          "speech_end_to_audio_s": 7.453,
+          "pipeline_latency_s": 6.2339,
+          "interrupted": false
+        },
+        {
+          "number": 21,
+          "correct": true,
+          "in_scope": false,
+          "source_heading": null,
+          "source_only": true,
+          "mode": "kb_fallback",
+          "speech_end_to_audio_s": 1.609,
+          "pipeline_latency_s": 0.4738,
+          "interrupted": false
+        }
+      ]
+    }
+  ]
+}

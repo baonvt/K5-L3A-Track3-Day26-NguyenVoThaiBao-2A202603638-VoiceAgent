@@ -1,3 +1,78 @@
+# Bài làm cá nhân — Git Bạn Đồng Hành
+
+**Nguyễn Võ Thái Bảo · 2A202603638 · L3A · Day 26.**
+
+Voice agent tiếng Việt hướng dẫn Git cơ bản, sử dụng 20 mục kiến thức biên soạn từ
+[tài liệu Git chính thức](https://git-scm.com/docs). Bộ retrieval có 25 câu, gồm
+5 câu ngoài phạm vi; kết quả offline đạt **100% (25/25)**.
+
+## Chạy bản đã hoàn thiện trên Windows bằng Docker
+
+Docker Desktop cần đang chạy. Copy `.env.example` thành `.env`, điền key vào
+`LLM_API_KEY` (hoặc `OPENAI_API_KEY`), rồi chạy:
+
+```powershell
+docker compose up -d --build
+```
+
+Mở <http://localhost:7860/client>, chọn **Kết nối** rồi **Bật micro**. Cấp quyền micro
+trong trình duyệt nếu muốn nói trực tiếp. Dùng tai nghe để tránh bot nghe lại giọng của mình.
+**Ngắt kết nối** sẽ đóng phiên và tắt micro.
+
+Bản này dùng Pipecat với **PCM qua WebSocket** để chạy trong Docker mà không cần
+cấu hình UDP/WebRTC. `voice-agent run` vẫn giữ luồng WebRTC của starter để tham khảo.
+STT dùng Whisper small trên CPU, TTS dùng eSpeak NG tiếng Việt; chỉ LLM gọi gateway
+OpenAI-compatible với model `gpt-4o-mini`. Giọng eSpeak rõ ràng nhưng máy móc hơn giọng
+neural. Edge TTS vẫn được hỗ trợ qua `.env` khi mạng dịch vụ ổn định.
+
+Model STT được tải trong lần chạy đầu và cache ở `logs/model-cache/`. Không đưa cache,
+`.env`, audio, video hoặc transcript thô vào Git. Máy Windows này chặn các DLL âm thanh
+native; Docker/Linux là môi trường chạy đã kiểm tra.
+
+## Kiểm tra và tái lập số đo
+
+```powershell
+docker compose exec voice-agent voice-agent check --online
+docker compose exec voice-agent ruff check .
+docker run --rm -v "${PWD}:/app" day26-voice-agent pytest -q
+docker compose exec voice-agent voice-agent eval
+
+docker run --rm -v "${PWD}:/app" day26-voice-agent python scripts/prepare_audio.py
+.\.venv\Scripts\python.exe -X utf8 scripts/voice_benchmark.py --profile bounded
+.\.venv\Scripts\python.exe -X utf8 scripts/voice_benchmark.py --profile baseline --numbers 1 9 10 18 21
+.\.venv\Scripts\python.exe -X utf8 scripts/voice_benchmark.py --profile patient --numbers 1 9 10 18 21
+
+docker compose exec voice-agent voice-agent latency "logs/transcript-*.jsonl"
+docker run --rm -v "${PWD}:/app" day26-voice-agent voice-agent submission-check
+```
+
+Để chạy benchmark trong Docker, dùng
+`docker run --rm -v "${PWD}:/app" day26-voice-agent python scripts/voice_benchmark.py --url ws://host.docker.internal:7860`, hoặc chạy script qua Python của máy đã cài
+`websockets`. Benchmark đưa **âm thanh tổng hợp** qua STT thật, không phải nhập text
+thay cho tiếng nói; phương pháp và giới hạn được ghi trong [đánh giá](docs/EVALUATION.md).
+Các nút câu hỏi mẫu chỉ hoạt động sau khi tạo audio fixtures.
+
+## Cấu hình và bằng chứng
+
+- [Kiến trúc, ba cấu hình tuning và xử lý lỗi](ARCHITECTURE.md).
+- [Đánh giá giọng nói, phân tích lỗi](docs/EVALUATION.md).
+- [Thông tin người nộp, video và khai báo sử dụng AI](report/README.md).
+- GroundingGuard buộc nội dung phát ra lấy từ kết quả tool, loại bỏ lời model tự thêm.
+- Khi LLM lỗi/timeout, chế độ `kb_fallback` được ghi rõ trong log và giao diện.
+- Bonus C: observer đo latency tự động, lệnh `voice-agent latency`, kiểm thử chống
+  đếm trùng frame và bỏ qua câu chào/ngắt lời.
+- URL, key của LLM/STT/TTS cấu hình độc lập: `LLM_API_KEY`, `STT_API_KEY`,
+  `TTS_API_KEY`, `LLM_BASE_URL`, `STT_BASE_URL`, `TTS_BASE_URL`. Các key riêng được ưu tiên
+  hơn key chung theo provider. Các giá trị trong `.env.example` không chứa khóa thật.
+
+![Giao diện demo thật](report/demo-ui.jpg)
+
+Kết quả, lỗi còn lại và trạng thái Drive/LMS được ghi rõ trong báo cáo; CI xanh không tự đồng nghĩa đã nộp LMS.
+
+Phần yêu cầu gốc của lab được giữ bên dưới để đối chiếu.
+
+---
+
 # Day 26 — Multimodal 2: Voice Agent hỏi đáp
 
 Track 3A / 3B · Voice model & agent

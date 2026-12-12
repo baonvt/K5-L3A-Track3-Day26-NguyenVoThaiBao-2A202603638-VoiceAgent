@@ -48,10 +48,23 @@ def knowledge_tool_schema():
     )
 
 
-def make_knowledge_handler(kb: KnowledgeBase, cfg: AgentConfig):
+def fallback_answer(result: dict[str, Any], language: str = "vi") -> str:
+    """Extract a source answer after provider failure; never generate missing facts."""
+    from .prompts import NOT_FOUND_REPLY
+
+    if not result["found"]:
+        return NOT_FOUND_REPLY.get(language, NOT_FOUND_REPLY["en"])
+    return result["results"][0]["answer"].split("\nNguồn:", 1)[0].replace("`", "").strip()
+
+
+def make_knowledge_handler(kb: KnowledgeBase, cfg: AgentConfig, transcript=None, result_hook=None):
     async def handler(params) -> None:
         query = str(params.arguments.get("query", ""))
         result = search_knowledge(kb, cfg, query)
+        if result_hook:
+            result_hook(result)
+        if transcript:
+            transcript.write("tool", query, name=SEARCH_KNOWLEDGE, result=result)
         logger.info(
             "tool={} query={!r} found={} top_score={}",
             SEARCH_KNOWLEDGE,

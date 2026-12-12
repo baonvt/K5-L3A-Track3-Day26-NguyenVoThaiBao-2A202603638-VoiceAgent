@@ -1,0 +1,23 @@
+{
+  "filename": "day26-voice-agent-demo.mp4",
+  "duration_s": 110.6,
+  "bytes": 1483710,
+  "sha256": "ecb8ff154f875d41990c62eb5528c1f8e799342d36a537e2ea9e6d7085f91420",
+  "streams": [
+    {
+      "type": "video",
+      "codec": "h264",
+      "duration_s": 110.6
+    },
+    {
+      "type": "audio",
+      "codec": "aac",
+      "duration_s": 110.5388125
+    }
+  ],
+  "audio_peak": 1.0463428497314453,
+  "real_browser_screenshots": 106,
+  "capture_target_fps": 2,
+  "encoded_fps": 10,
+  "method": "Timestamped screenshots of the live tab; audio from the live app MediaRecorder; silent packet gaps preserved; no synthesized transcript or fabricated response."
+}

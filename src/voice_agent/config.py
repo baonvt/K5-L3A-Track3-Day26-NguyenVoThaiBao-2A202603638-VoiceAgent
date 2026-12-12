@@ -13,8 +13,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 LLM_PROVIDERS = ("openai", "anthropic")
-STT_PROVIDERS = ("openai", "deepgram")
-TTS_PROVIDERS = ("openai", "cartesia")
+STT_PROVIDERS = ("openai", "deepgram", "faster-whisper")
+TTS_PROVIDERS = ("openai", "cartesia", "edge", "espeak-ng")
 
 # Provider -> biến môi trường chứa API key.
 API_KEY_ENV = {
@@ -29,8 +29,11 @@ DEFAULT_MODELS = {
     ("llm", "anthropic"): "",  # để Pipecat chọn mặc định
     ("stt", "openai"): "gpt-4o-transcribe",
     ("stt", "deepgram"): "nova-3",
+    ("stt", "faster-whisper"): "small",
     ("tts", "openai"): "gpt-realtime-2.1-mini",
     ("tts", "cartesia"): "",  # để Pipecat chọn mặc định
+    ("tts", "edge"): "edge-neural",
+    ("tts", "espeak-ng"): "espeak-ng",
 }
 
 PLACEHOLDER_KEYS = {"", "sk-replace_me", "replace_me"}
@@ -54,14 +57,22 @@ class AgentConfig:
     llm_provider: str = "openai"
     llm_model: str = ""
     llm_base_url: str = ""
+    llm_api_key: str = field(default="", repr=False)
     llm_temperature: float = 0.3
     llm_max_tokens: int = 300
+    llm_timeout_secs: float = 15.0
+    llm_kb_fallback: bool = True
 
     stt_provider: str = "openai"
     stt_model: str = ""
+    stt_base_url: str = ""
+    stt_api_key: str = field(default="", repr=False)
+    stt_prompt: str = ""
 
     tts_provider: str = "openai"
     tts_model: str = ""
+    tts_base_url: str = ""
+    tts_api_key: str = field(default="", repr=False)
     tts_voice: str = "marin"
     tts_speed: float = 1.0
     tts_instructions: str = ""
@@ -82,7 +93,9 @@ class AgentConfig:
     def required_providers(self) -> set[str]:
         return {self.llm_provider, self.stt_provider, self.tts_provider}
 
-    def api_key(self, provider: str) -> str:
+    def api_key(self, provider: str, kind: str | None = None) -> str:
+        if kind and getattr(self, f"{kind}_api_key", ""):
+            return getattr(self, f"{kind}_api_key")
         return self.api_keys.get(provider, "")
 
     def validate(self) -> None:
@@ -93,6 +106,7 @@ class AgentConfig:
         _check_choice(errors, "TTS_PROVIDER", self.tts_provider, TTS_PROVIDERS)
         _check_range(errors, "LLM_TEMPERATURE", self.llm_temperature, 0.0, 2.0)
         _check_range(errors, "LLM_MAX_TOKENS", self.llm_max_tokens, 16, 4096)
+        _check_range(errors, "LLM_TIMEOUT_SECS", self.llm_timeout_secs, 1.0, 120.0)
         _check_range(errors, "TTS_SPEED", self.tts_speed, 0.25, 1.5)
         _check_range(errors, "VAD_STOP_SECS", self.vad_stop_secs, 0.1, 3.0)
         _check_range(errors, "VAD_CONFIDENCE", self.vad_confidence, 0.0, 1.0)
@@ -106,10 +120,11 @@ class AgentConfig:
         if self.tts_provider == "cartesia" and not _looks_like_uuid(self.tts_voice):
             errors.append("TTS_VOICE với cartesia phải là voice id dạng UUID")
 
-        for provider in sorted(self.required_providers()):
+        for kind in ("llm", "stt", "tts"):
+            provider = getattr(self, f"{kind}_provider")
             env_name = API_KEY_ENV.get(provider)
-            if env_name and self.api_key(provider).strip() in PLACEHOLDER_KEYS:
-                errors.append(f"Thiếu {env_name} (provider '{provider}' đang được dùng)")
+            if env_name and self.api_key(provider, kind).strip() in PLACEHOLDER_KEYS:
+                errors.append(f"Thiếu {kind.upper()}_API_KEY hoặc {env_name} ({kind})")
 
         if errors:
             raise ConfigError("Cấu hình không hợp lệ:\n  - " + "\n  - ".join(errors))
@@ -121,15 +136,19 @@ class AgentConfig:
             "knowledge": str(self.knowledge_path),
             "llm": f"{self.llm_provider}:{self.model_for('llm') or 'default'}"
             + (f" @ {self.llm_base_url}" if self.llm_base_url else ""),
-            "llm params": f"temperature={self.llm_temperature}, max_tokens={self.llm_max_tokens}",
+            "llm params": f"temperature={self.llm_temperature}, max_tokens={self.llm_max_tokens}, "
+            f"timeout={self.llm_timeout_secs}, kb_fallback={self.llm_kb_fallback}",
             "stt": f"{self.stt_provider}:{self.model_for('stt') or 'default'}",
             "tts": f"{self.tts_provider}:{self.model_for('tts') or 'default'} "
             f"voice={self.tts_voice} speed={self.tts_speed}",
             "vad": f"stop_secs={self.vad_stop_secs}, confidence={self.vad_confidence}",
             "interruptions": str(self.allow_interruptions),
             **{
-                API_KEY_ENV[p]: mask_secret(self.api_key(p))
-                for p in sorted(self.required_providers())
+                f"{kind.upper()}_API_KEY": mask_secret(
+                    self.api_key(getattr(self, f"{kind}_provider"), kind)
+                )
+                for kind in ("llm", "stt", "tts")
+                if getattr(self, f"{kind}_provider") in API_KEY_ENV
             },
         }
 
@@ -162,12 +181,20 @@ def load_config(env: Mapping[str, str] | None = None) -> AgentConfig:
         llm_provider=get("LLM_PROVIDER", "openai").lower() or "openai",
         llm_model=get("LLM_MODEL"),
         llm_base_url=get("LLM_BASE_URL"),
+        llm_api_key=get("LLM_API_KEY"),
         llm_temperature=_parse(errors, "LLM_TEMPERATURE", get("LLM_TEMPERATURE", "0.3"), float),
         llm_max_tokens=_parse(errors, "LLM_MAX_TOKENS", get("LLM_MAX_TOKENS", "300"), int),
+        llm_timeout_secs=_parse(errors, "LLM_TIMEOUT_SECS", get("LLM_TIMEOUT_SECS", "15"), float),
+        llm_kb_fallback=_parse_bool(errors, "LLM_KB_FALLBACK", get("LLM_KB_FALLBACK", "true")),
         stt_provider=get("STT_PROVIDER", "openai").lower() or "openai",
         stt_model=get("STT_MODEL"),
+        stt_base_url=get("STT_BASE_URL"),
+        stt_api_key=get("STT_API_KEY"),
+        stt_prompt=get("STT_PROMPT"),
         tts_provider=get("TTS_PROVIDER", "openai").lower() or "openai",
         tts_model=get("TTS_MODEL"),
+        tts_base_url=get("TTS_BASE_URL"),
+        tts_api_key=get("TTS_API_KEY"),
         tts_voice=get("TTS_VOICE", "marin"),
         tts_speed=_parse(errors, "TTS_SPEED", get("TTS_SPEED", "1.0"), float),
         tts_instructions=get("TTS_INSTRUCTIONS"),
