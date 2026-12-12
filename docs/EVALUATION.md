@@ -122,4 +122,7 @@ nghe bởi nhiều người. Metadata/hash ở `report/demo-metadata-v2.json`.
 
 ## 8. Trạng thái nộp bài
 
-Đã có code, KB/eval, số đo, báo cáo, video cục bộ và khai báo AI. Chưa có link video Drive công khai và chưa nộp LMS trong phiên này. `submission-check` phải tiếp tục báo thiếu video Drive; không sửa bộ kiểm tra hoặc dùng link giả để biến trạng thái đó thành đạt.
+Đã có code, KB/eval, số đo, báo cáo, video và khai báo AI. Video v2 đã tải lên
+[Google Drive](https://drive.google.com/file/d/19jn7RsY9VPhJj0ioC9distjPOjD7kitq/view),
+quyền **Bất kỳ ai có đường liên kết · Người xem**; trình phát Drive mở được video.
+Chưa nộp link repo lên LMS trong phiên này.

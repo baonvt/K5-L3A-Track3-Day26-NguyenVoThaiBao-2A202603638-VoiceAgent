@@ -28,6 +28,9 @@ Các lượt fallback được công khai, không trình bày như LLM đã tr�
 
 ## Video demo v2 (bản mới để nộp)
 
+[Xem video trên Google Drive](https://drive.google.com/file/d/19jn7RsY9VPhJj0ioC9distjPOjD7kitq/view)
+— đã tải lên và đặt **Bất kỳ ai có đường liên kết · Người xem**.
+
 File **logs/day26-voice-agent-demo-v2.mp4**, dài **1 phút 23.6 giây**, giọng
 `vi-VN-HoaiMyNeural` tốc độ 0.97, thay giọng eSpeak của v1. Tổng hợp nguyên đoạn
 và cache TTS theo text/voice/speed; STT, tool, grounding và ngắt lời vẫn chạy thật.
@@ -55,9 +58,7 @@ transcript hoặc latency giả trong video. Câu người hỏi là giọng t�
 không phải một người đang nói vào micro. Metadata, thời lượng và SHA-256 nằm trong
 [demo-metadata.json](demo-metadata.json). Không commit video/audio theo quy định lab.
 
-**Link Drive công khai: chưa có.** Trình duyệt hỗ trợ tự động hiện yêu cầu đăng
-nhập Google Drive; không có kết nối Drive đang dùng được trong phiên này. Không
-điền một link giả để vượt submission-check. Video đã sẵn ở máy để tải lên Drive.
+Video v1 giữ ở máy để đối chiếu; dùng liên kết Drive của **v2** ở trên để nộp.
 
 ![Ảnh giao diện demo thật](demo-ui.jpg)
 
@@ -80,7 +81,8 @@ provider lỗi; các ca này vẫn được ghi đầy đủ trong EVALUATION.
 
 - Đã chuẩn bị code, test, KB, eval, tuning, báo cáo, ảnh và video cục bộ.
 - `.env`, API key, model cache, audio, video và transcript thô bị loại khỏi Git.
-- Chưa có link video Drive công khai; submission-check còn báo mục này chưa đạt.
+- Video v2 đã tải lên Drive và bật quyền xem bằng liên kết.
+- `voice-agent submission-check`: tất cả mục đạt, báo “Sẵn sàng nộp bài”.
 - **Chưa nộp link repo lên LMS trong phiên này.**
 
 Đây là trạng thái thực tế; không đồng nghĩa đã hoàn thành nộp bài trên LMS.
