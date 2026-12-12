@@ -3,18 +3,32 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import io
+import json
+import tempfile
 import wave
+from pathlib import Path
 
 import av
 import edge_tts
 from pipecat.frames.frames import ErrorFrame, TTSAudioRawFrame
 from pipecat.services.settings import TTSSettings
-from pipecat.services.tts_service import TTSService
+from pipecat.services.tts_service import TextAggregationMode, TTSService
 from pipecat.transcriptions.language import Language
+
+from .config import PROJECT_ROOT
+
+SPEECH_CACHE = PROJECT_ROOT / "logs" / "tts-cache"
 
 
 async def synthesize(text: str, voice: str, speed: float = 1.0) -> bytes:
+    text = " ".join(text.split())
+    payload = json.dumps([voice, speed, text], ensure_ascii=False).encode()
+    digest = hashlib.sha256(payload).hexdigest()
+    target = SPEECH_CACHE / f"{digest}.mp3"
+    if target.is_file() and target.stat().st_size:
+        return target.read_bytes()
     rate = f"{round((speed - 1) * 100):+d}%"
     for attempt in range(3):
         chunks = []
@@ -22,7 +36,15 @@ async def synthesize(text: str, voice: str, speed: float = 1.0) -> bytes:
             async for chunk in edge_tts.Communicate(text, voice, rate=rate).stream():
                 if chunk["type"] == "audio":
                     chunks.append(chunk["data"])
-            return b"".join(chunks)
+            encoded = b"".join(chunks)
+            if not encoded:
+                raise edge_tts.exceptions.NoAudioReceived("Empty synthesis")
+            SPEECH_CACHE.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=SPEECH_CACHE, suffix=".part", delete=False) as out:
+                out.write(encoded)
+                temporary = Path(out.name)
+            temporary.replace(target)
+            return encoded
         except (edge_tts.exceptions.NoAudioReceived,
                 edge_tts.exceptions.ConnectionClosedBeforeAudio):
             if attempt == 2:
@@ -47,6 +69,9 @@ class EdgeTTSService(TTSService):
     def __init__(self, voice: str, speed: float = 1.0):
         super().__init__(
             sample_rate=24000, push_start_frame=True, push_stop_frames=True,
+            # GroundingGuard already supplies a complete answer in one text frame.
+            # Synthesize it together to preserve paragraph-level intonation.
+            text_aggregation_mode=TextAggregationMode.TOKEN,
             settings=self.Settings(model="edge-neural", voice=voice, language=Language.VI),
         )
         self.voice = voice

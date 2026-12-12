@@ -14,11 +14,11 @@
 | --- | --- |
 | KB | 20 mục, mỗi mục dẫn nguồn Git chính thức |
 | Retrieval offline | 25/25, trong đó 5 câu ngoài phạm vi |
-| Voice test cuối | 20/25 đúng ý: 15/20 trong phạm vi, 5/5 từ chối |
+| Voice test v1 (eSpeak) | 20/25 đúng ý: 15/20 trong phạm vi, 5/5 từ chối |
 | Source grounding | 25/25 lời phát ra khớp nguồn hoặc câu từ chối |
 | LLM availability trong bộ cuối | 4 lượt dùng tool/LLM, 21 lượt dự phòng KB khi provider lỗi |
 | Tuning | 4 cấu hình × 5 câu thật, cùng thứ tự |
-| Test / lint cục bộ | 66 passed trong Docker/Linux; Ruff đạt |
+| Test / lint cục bộ | 68 passed trong Docker/Linux; Ruff đạt |
 | Bonus C | Observer latency + mean/p90 CLI + test chống đếm trùng |
 
 Tài liệu chi tiết: [kiến trúc](../ARCHITECTURE.md), [đánh giá](../docs/EVALUATION.md),
@@ -26,7 +26,20 @@ Tài liệu chi tiết: [kiến trúc](../ARCHITECTURE.md), [đánh giá](../doc
 [quality](https://github.com/baonvt/K5-L3A-Track3-Day26-NguyenVoThaiBao-2A202603638-VoiceAgent/actions/workflows/quality.yml).
 Các lượt fallback được công khai, không trình bày như LLM đã trả lời thành công.
 
-## Video demo
+## Video demo v2 (bản mới để nộp)
+
+File **logs/day26-voice-agent-demo-v2.mp4**, dài **1 phút 23.6 giây**, giọng
+`vi-VN-HoaiMyNeural` tốc độ 0.97, thay giọng eSpeak của v1. Tổng hợp nguyên đoạn
+và cache TTS theo text/voice/speed; STT, tool, grounding và ngắt lời vẫn chạy thật.
+255 ảnh tab thật được giữ theo timestamp, encode H.264 10 fps / AAC stereo.
+Giảm mức trộn, chừa headroom; peak giải mã 0.7524, **0 mẫu clipping**.
+Ba tình huống vẫn gồm câu tạo nhánh, từ chối giá vàng và ngắt câu conflict bằng
+câu tạo nhánh. Conflict dùng dự phòng KB do LLM timeout, được hiển thị rõ.
+Metadata/hash: [demo-metadata-v2.json](demo-metadata-v2.json).
+
+![Ảnh giao diện demo v2 thật](demo-ui-v2.jpg)
+
+## Video demo v1 (bằng chứng lịch sử)
 
 Đã tạo video cục bộ **logs/day26-voice-agent-demo.mp4**, khoảng **1 phút 50.6 giây**,
 có hình tab thật và âm thanh của ứng dụng. Có ba tình huống:
@@ -55,8 +68,8 @@ nhập Google Drive; không có kết nối Drive đang dùng được trong phi
 | OpenAI Codex | Đọc đề, biên soạn KB tiếng Việt từ nguồn chính thức, sửa code, viết test, chạy CLI/Docker, thao tác trình duyệt, phân tích log và tổng hợp báo cáo |
 | gpt-4o-mini qua gateway OpenAI-compatible | Model LLM của agent: lựa chọn truy vấn/gọi tool; GroundingGuard chỉ cho nội dung nguồn đi tới TTS |
 | Whisper small / faster-whisper | STT thực tế trên audio đầu vào |
-| Edge TTS | Tạo giọng hỏi tổng hợp để thử lại cùng câu; thử TTS neural trước khi chọn local |
-| eSpeak NG | TTS tiếng Việt của cấu hình chốt |
+| Edge TTS | Giọng hỏi tổng hợp; giọng bot neural HoaiMy trong demo v2, có cache audio hoàn tất |
+| eSpeak NG | TTS offline của bộ đánh giá/tuning và video v1 |
 
 Các số đo được lấy từ chương trình đang chạy, không yêu cầu AI tự viết ra một bảng
 latency. Script thống kê đọc file benchmark thực, kiểm tra đủ 25 câu và ít nhất

@@ -20,7 +20,7 @@ flowchart LR
   L <-->|search_knowledge| K[20 FAQ Git]
   L --> G[GroundingGuard]
   K --> G
-  G --> T[eSpeak NG tiếng Việt]
+  G --> T[Edge neural tiếng Việt + cache TTS]
   T --> O[WebSocket PCM 24 kHz → loa]
   A --> J[Transcript JSONL]
   G --> J
@@ -45,7 +45,7 @@ transport/VAD/STT với micro. Đây là **kiểm thử giọng tổng hợp**, 
 | STT | faster-whisper / small | CPU int8, language vi, STT_PROMPT chứa từ vựng Git | Không phụ thuộc quota audio của gateway |
 | LLM | OpenAI-compatible gateway / gpt-4o-mini | temperature 0.1, max_tokens 180, timeout 6 s, không tự retry SDK | Giữ model/key người dùng cung cấp; giới hạn chờ khi gateway lỗi |
 | Grounding | search_knowledge + GroundingGuard | top_k 2, min_score 0.2 | Model chọn truy vấn; phần phát ra trích trực tiếp nguồn |
-| TTS | eSpeak NG 1.52.0 / vi | speed 1.0, nền 175 từ/phút | Offline, độ trễ thấp; giọng máy móc hơn neural |
+| TTS | Edge neural / vi-VN-HoaiMyNeural | speed 0.97, cache cả đoạn | Giọng neural thay eSpeak trong demo v2; lần đầu cần mạng |
 | VAD / turn | Silero + SpeechTimeoutUserTurnStopStrategy | confidence 0.7, stop_secs 0.6, thêm policy timeout 0 | Khoảng im lặng quyết định qua VAD; bật ngắt lời |
 | Evidence | JSONL + LatencyObserver | first_push, đồng hồ pipeline nanosecond | Không đếm trùng frame qua nhiều processor |
 
@@ -56,7 +56,11 @@ bằng cấu hình; các đường OpenAI STT/TTS có base URL độc lập.
 Gateway đã trả 429 với `tts-1`, `tts-1-hd`, `gpt-4o-mini-tts` và một số yêu cầu
 STT có tiếng. Phép thử STT im lặng nhận HTTP 200 nhưng sinh câu không có trong
 âm thanh, nên không được coi là bằng chứng STT tốt. Edge TTS tổng hợp được audio
-nhưng có lúc đóng kết nối, cần retry; eSpeak được chọn để demo không lệ thuộc nó.
+nhưng có lúc đóng kết nối, cần retry. Bản đánh giá v1 dùng eSpeak offline.
+Demo v2 chuyển sang Edge neural, tổng hợp cả đoạn và cache thành công theo
+text/voice/speed. Chuẩn bị trước câu chào, câu từ chối và FAQ 9/12 bằng
+`scripts/warm_voice.py`; không cache kết quả STT hay bỏ qua tra cứu.
+Client đệm phát đầu 120 ms, mức trộn 0.45; MP4 chừa headroom trước AAC.
 
 ## 3. Grounding và bảo vệ dữ liệu
 
@@ -85,7 +89,8 @@ giá và số đo tổng hợp. `.env`, audio, video, cache model, transcript đ
 
 ## 4. Thí nghiệm tuning
 
-Bốn cấu hình dùng cùng năm câu, cùng thứ tự: **1, 9, 10, 18, 21**. Giữ STT small,
+Bảng này là số đo v1 với eSpeak, trước thay đổi giọng neural; không đại diện
+latency của v2. Bốn cấu hình dùng cùng năm câu, cùng thứ tự: **1, 9, 10, 18, 21**. Giữ STT small,
 LLM gpt-4o-mini, temperature 0.1 và KB cố định. Các lượt đo nối tiếp, không chủ động
 nói chen ngang trong bộ tuning.
 
@@ -96,7 +101,7 @@ nói chen ngang trong bộ tuning.
 | patient | VAD 1.0; 120 tokens; speed 1.15; timeout 15 s | 5 | 10.2780 | 18.078 | 5/5 | 3/5 | 0 |
 | bounded | VAD 0.6; 180 tokens; speed 1.0; timeout 6 s | 5 | 6.2814 | 8.688 | 5/5 | 3/5 | 0 |
 
-Chọn **bounded** cho `.env`: giữ VAD 0.6 và tốc độ đọc 1.0, giảm thời gian chờ gateway khi lỗi. Cặp balanced → bounded chỉ thay timeout, trung bình quan sát giảm từ 16.4188 xuống 6.2814 s, nhưng tỷ lệ lỗi/mạng thay đổi theo thời gian nên không coi đó là thí nghiệm nhân quả. Baseline có TB nhỏ hơn một chút (5.9776 s); chưa có bằng chứng năm mẫu rằng VAD 0.6 ít cắt lời hơn, vì cả bốn nhóm đều bằng 0. Patient đổi nhiều tham số và đọc nhanh hơn; không dùng nhóm này để kết luận tác động riêng của VAD.
+Ở v1 chọn **bounded** cho `.env`: giữ VAD 0.6 và tốc độ đọc 1.0, giảm thời gian chờ gateway khi lỗi. Cặp balanced → bounded chỉ thay timeout, trung bình quan sát giảm từ 16.4188 xuống 6.2814 s, nhưng tỷ lệ lỗi/mạng thay đổi theo thời gian nên không coi đó là thí nghiệm nhân quả. Baseline có TB nhỏ hơn một chút (5.9776 s); chưa có bằng chứng năm mẫu rằng VAD 0.6 ít cắt lời hơn, vì cả bốn nhóm đều bằng 0. Patient đổi nhiều tham số và đọc nhanh hơn; không dùng nhóm này để kết luận tác động riêng của VAD.
 
 Hai thước đo được phân biệt:
 
@@ -151,7 +156,7 @@ của máy. Không đo băng thông, không kiểm soát hoàn toàn tải nền
 
 Whisper small từ Systran/faster-whisper-small; cache đã tải ở revision
 `536b0662742c02347bc0e980a01041f333bce120`. Lần đầu cần mạng để tải model, sau đó
-STT/TTS chốt chạy local. Trên máy này, Windows Application Control chặn DLL âm
+STT chạy local; TTS v2 cần mạng khi chưa có cache. Trên máy này, Windows Application Control chặn DLL âm
 thanh native; dùng Docker/Linux, không thay đổi bảo vệ Windows.
 
 Lệnh chạy và tái lập đầy đủ ở README. Dùng `scripts/prepare_audio.py` tạo fixture,

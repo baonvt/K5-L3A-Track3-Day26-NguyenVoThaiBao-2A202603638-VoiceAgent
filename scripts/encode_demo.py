@@ -22,6 +22,8 @@ def main():
     parser.add_argument("--frames", default="logs/demo-frames")
     parser.add_argument("--audio", default="logs/demo-audio-source.webm")
     parser.add_argument("--output", default="logs/day26-voice-agent-demo.mp4")
+    parser.add_argument("--peak", type=float, default=.75,
+                        help="Audio peak ceiling before AAC, leaving headroom for codec overshoot")
     args = parser.parse_args()
     directory = Path(args.frames)
     records = sorted(json.loads((directory / "manifest.json").read_text()), key=lambda x: x["ms"])
@@ -66,6 +68,9 @@ def main():
             start = round(frame.time * 48000)
             end = min(samples, start + frame.samples)
             timeline[:, start:end] = frame.to_ndarray()[:, :end - start]
+        original_peak = float(np.max(np.abs(timeline)))
+        gain = min(2.0, args.peak / original_peak) if original_peak else 1.0
+        timeline *= gain
         for start in range(0, samples, 1024):
             frame = av.AudioFrame.from_ndarray(timeline[:, start:start + 1024].copy(),
                                                format="fltp", layout="stereo")
@@ -76,7 +81,8 @@ def main():
         for packet in sound.encode():
             output.mux(packet)
     print(json.dumps({"output": args.output, "duration_s": duration,
-                      "real_screenshots": len(records), "audio_samples": samples}))
+                      "real_screenshots": len(records), "audio_samples": samples,
+                      "input_audio_peak": original_peak, "applied_gain": gain}))
 
 
 if __name__ == "__main__":

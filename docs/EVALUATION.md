@@ -12,6 +12,7 @@ KB có 20 mục; eval có 25 câu, trong đó 5 câu ngoài phạm vi. Câu hỏ
 
 ## 2. Phương pháp và kết quả bằng giọng nói
 
+Bộ 25 câu dưới đây là bản v1 với eSpeak; giữ nguyên số liệu lịch sử.
 Bộ cuối dùng một phiên `fb61c022`, profile `bounded`, mã nguồn có GroundingGuard. Tạo WAV bằng Edge TTS: câu 1–21 giọng NamMinh, câu 22–25 giọng HoaiMy. WAV đi qua WebSocket theo thời gian thực → Silero VAD → Whisper small CPU → tool/LLM → guard → eSpeak NG → PCM nhận ở client. Không đưa text vào thay cho STT; không phải người nói trực tiếp qua micro. Các câu không dấu được đưa nguyên văn vào TTS, dẫn tới một số cách phát âm khó nhận dạng.
 
 `G` = LLM đã gọi tool, guard phát nội dung KB; `F` = LLM lỗi/timeout, server tìm KB và đọc nguồn. Trong phiên này có **4 G, 21 F**. Không tính F là LLM hoạt động thành công. Thời gian đo là từ hết WAV tới gói PCM đầu tiên ở client, không bao gồm phép đo âm thanh tại loa.
@@ -96,6 +97,29 @@ Trích sự kiện thực (giờ UTC của log; giờ Việt Nam cộng 7):
 
 Chênh lệch 6 ms giữa hai dòng server không phải độ trễ âm học tại tai người nghe. Video và sự kiện xác nhận bot dừng câu conflict rồi trả lời câu mới. Aggregator chưa lưu toàn đoạn assistant khi bị cắt giữa đoạn; không tạo một dòng transcript giả có `interrupted=true` để lấp chỗ này.
 
-## 7. Trạng thái nộp bài
+## 7. Bổ sung demo v2 — giọng neural
+
+Đổi TTS sang `vi-VN-HoaiMyNeural`, speed 0.97, tổng hợp cả đoạn thay vì cắt từng
+câu. Cache chỉ lưu audio hoàn tất, phân biệt text/voice/speed; hai test mới kiểm
+tra việc tái sử dụng và loại audio dang dở. Chuẩn bị trước câu chào, từ chối,
+FAQ 9/12 để tránh mạng TTS chập chờn trong demo; STT/tool/LLM vẫn chạy trực tiếp.
+
+Probe riêng phiên `06f392a6`: câu 9 đúng nguồn, client latency 4.156 s; câu 21
+từ chối đúng, 3.859 s. Cả hai `kb_grounded`. Đây chỉ là hai câu bổ sung, không
+thay bộ 25 câu v1 và không đủ để so sánh nhân quả hai giọng.
+
+Video mới `logs/day26-voice-agent-demo-v2.mp4`, phiên `5243d733`, dài 83.6 s:
+câu 9 đúng, câu 21 từ chối, câu conflict dùng `kb_fallback` do LLM timeout.
+STT conflict sai một số từ nhưng retrieval vẫn chọn đúng mục. Bot bị ngắt lúc
+đang nói conflict (`interrupted=true`), rồi trả lời câu tạo nhánh mới.
+Latency sau STT của bốn lượt trong bản ghi: 3.4337 / 4.5636 / 6.2401 / 7.9748 s.
+Không coi fallback là LLM thành công và không sửa transcript STT để làm đẹp video.
+
+Video giữ 255 ảnh tab thật theo timestamp và audio ứng dụng, kể cả khoảng im
+lặng. Giảm mức trộn trình duyệt và đặt peak trước AAC 0.75; peak sau giải mã
+0.7524, không có mẫu chạm ±1. Đây là kiểm tra clipping số, chưa phải đánh giá
+nghe bởi nhiều người. Metadata/hash ở `report/demo-metadata-v2.json`.
+
+## 8. Trạng thái nộp bài
 
 Đã có code, KB/eval, số đo, báo cáo, video cục bộ và khai báo AI. Chưa có link video Drive công khai và chưa nộp LMS trong phiên này. `submission-check` phải tiếp tục báo thiếu video Drive; không sửa bộ kiểm tra hoặc dùng link giả để biến trạng thái đó thành đạt.

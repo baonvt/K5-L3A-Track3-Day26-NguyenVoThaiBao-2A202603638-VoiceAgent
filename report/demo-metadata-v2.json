@@ -1,0 +1,30 @@
+{
+  "filename": "day26-voice-agent-demo-v2.mp4",
+  "duration_s": 83.6,
+  "bytes": 1451512,
+  "sha256": "5d2aa5e8a9102d8ad6098d0c0c3b3b7755e2f77d525bf1c1ae5434bb234bb5a8",
+  "streams": [
+    {
+      "type": "video",
+      "codec": "h264",
+      "duration_s": 83.6
+    },
+    {
+      "type": "audio",
+      "codec": "aac",
+      "duration_s": 83.50770833333333
+    }
+  ],
+  "audio_peak": 0.7524048686027527,
+  "clipped_samples": 0,
+  "decoded_samples": 8016740,
+  "real_browser_screenshots": 255,
+  "capture_target_fps": 5,
+  "encoded_fps": 10,
+  "voice": "vi-VN-HoaiMyNeural",
+  "tts_speed": 0.97,
+  "session": "5243d733",
+  "input_audio_peak": 0.3903280198574066,
+  "pre_aac_peak_ceiling": 0.75,
+  "method": "Timestamped live browser screenshots; live app audio, original silent gaps preserved. Cached complete neural synthesis; live STT, retrieval, LLM/KB fallback and interruption. Synthetic question voice. No dubbed answers."
+}

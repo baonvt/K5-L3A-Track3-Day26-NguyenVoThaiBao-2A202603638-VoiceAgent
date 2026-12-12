@@ -21,9 +21,17 @@ trong trình duyệt nếu muốn nói trực tiếp. Dùng tai nghe để trán
 
 Bản này dùng Pipecat với **PCM qua WebSocket** để chạy trong Docker mà không cần
 cấu hình UDP/WebRTC. `voice-agent run` vẫn giữ luồng WebRTC của starter để tham khảo.
-STT dùng Whisper small trên CPU, TTS dùng eSpeak NG tiếng Việt; chỉ LLM gọi gateway
-OpenAI-compatible với model `gpt-4o-mini`. Giọng eSpeak rõ ràng nhưng máy móc hơn giọng
-neural. Edge TTS vẫn được hỗ trợ qua `.env` khi mạng dịch vụ ổn định.
+STT dùng Whisper small trên CPU; TTS hiện dùng Edge neural tiếng Việt
+`vi-VN-HoaiMyNeural`, tốc độ 0.97 để đọc tự nhiên hơn. LLM gọi gateway
+OpenAI-compatible với model `gpt-4o-mini`. eSpeak vẫn là lựa chọn chạy offline.
+TTS neural cache cả đoạn theo nội dung/giọng/tốc độ trong `logs/tts-cache/`;
+lần tổng hợp đầu cần mạng và có thể chậm. Chuẩn bị giọng cho các câu demo:
+
+```powershell
+docker run --rm --env-file .env -v "${PWD}:/app" day26-voice-agent python scripts/warm_voice.py
+```
+
+Cache chỉ tái sử dụng âm thanh TTS; mỗi câu hỏi vẫn qua STT và tra cứu thật.
 
 Model STT được tải trong lần chạy đầu và cache ở `logs/model-cache/`. Không đưa cache,
 `.env`, audio, video hoặc transcript thô vào Git. Máy Windows này chặn các DLL âm thanh
@@ -65,7 +73,7 @@ Các nút câu hỏi mẫu chỉ hoạt động sau khi tạo audio fixtures.
   `TTS_API_KEY`, `LLM_BASE_URL`, `STT_BASE_URL`, `TTS_BASE_URL`. Các key riêng được ưu tiên
   hơn key chung theo provider. Các giá trị trong `.env.example` không chứa khóa thật.
 
-![Giao diện demo thật](report/demo-ui.jpg)
+![Giao diện demo thật, giọng neural](report/demo-ui-v2.jpg)
 
 Kết quả, lỗi còn lại và trạng thái Drive/LMS được ghi rõ trong báo cáo; CI xanh không tự đồng nghĩa đã nộp LMS.
 
